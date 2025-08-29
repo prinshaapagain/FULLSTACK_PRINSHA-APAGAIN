@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShopNow • Simple E‑Commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --panel:#111827;        /* gray-900 */
+      --muted:#cbd5e1;        /* slate-300 */
+      --text:#e2e8f0;         /* slate-200 */
+      --brand:#22c55e;        /* emerald-500 */
+      --brand-600:#16a34a;    /* emerald-600 */
+      --danger:#ef4444;       /* red-500 */
+      --ring:rgba(34,197,94,.35);
+      --card:#0b1220;
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background:linear-gradient(180deg,var(--bg),#0b1022 60%, #0b0f1a); color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(10px); background:linear-gradient(180deg, rgba(15,23,42,.85), rgba(15,23,42,.6)); border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{display:flex; align-items:center; gap:16px; padding:14px 24px}
+    .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px}
+    .logo-badge{width:34px; height:34px; border-radius:10px; background:radial-gradient(120% 120% at 10% 10%, #34d399, #10b981 45%, #059669 80%); box-shadow:0 8px 20px rgba(16,185,129,.35)}
+    .logo span{font-size:1.05rem}
+    .spacer{flex:1}
+    .pill{display:flex; gap:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); padding:10px 12px; border-radius:14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.03)}
+    .pill input,.pill select{background:transparent; border:none; outline:none; color:var(--text)}
+    .pill input{min-width:200px}
+    .btn{border:none; border-radius:12px; padding:10px 14px; font-weight:600; cursor:pointer; color:#081014}
+    .btn-brand{background:linear-gradient(180deg,var(--brand),var(--brand-600)); box-shadow:0 6px 16px var(--ring)}
+    .btn-ghost{background:rgba(255,255,255,.06); color:var(--text); border:1px solid rgba(255,255,255,.08)}
+
+    /* Grid */
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:18px}
+    .col-3{grid-column:span 3}
+    .col-9{grid-column:span 9}
+    @media(max-width:1024px){.col-3{grid-column:span 12}.col-9{grid-column:span 12}}
+
+    /* Filters */
+    .panel{background:linear-gradient(180deg, rgba(17,24,39,.8), rgba(17,24,39,.55)); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:16px; box-shadow:var(--shadow)}
+    .panel h3{margin:0 0 8px; font-size:1rem}
+    .filter{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+    .filter label{font-size:.85rem; color:var(--muted)}
+    .filter input[type=range]{width:100%}
+
+    /* Cards */
+    .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px}
+    .card{background:linear-gradient(180deg, rgba(11,18,32,.9), rgba(8,14,24,.85)); border:1px solid rgba(255,255,255,.06); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column}
+    .thumb{position:relative; aspect-ratio:4/3; overflow:hidden;}
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s ease}
+    .card:hover .thumb img{transform:scale(1.05)}
+    .tag{position:absolute; top:10px; left:10px; background:rgba(2,6,23,.8); color:#93f9c9; border:1px solid rgba(147,249,201,.3); padding:4px 8px; border-radius:999px; font-size:.72rem}
+    .card-body{padding:14px; display:flex; flex-direction:column; gap:8px}
+    .title{font-weight:700; font-size:.98rem}
+    .price{font-weight:800}
+    .muted{color:var(--muted); font-size:.86rem}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .qty{display:flex; align-items:center; gap:8px}
+    .iconbtn{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); width:34px; height:34px; display:grid; place-items:center; border-radius:10px; cursor:pointer}
+
+    /* Cart drawer */
+    .drawer{position:fixed; top:0; right:-420px; width:380px; max-width:95vw; height:100%; background:linear-gradient(180deg, rgba(8,14,24,.98), rgba(11,18,32,.96)); border-left:1px solid rgba(255,255,255,.08); box-shadow: -20px 0 40px rgba(0,0,0,.45); transition:right .3s ease; z-index:60; display:flex; flex-direction:column}
+    .drawer.open{right:0}
+    .drawer header{position:sticky; top:0; background:transparent; border:none; padding:16px}
+    .drawer h3{margin:0}
+    .drawer .content{flex:1; overflow:auto; padding:0 16px 16px}
+    .mini{display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px dashed rgba(255,255,255,.08)}
+    .mini img{width:64px; height:64px; object-fit:cover; border-radius:10px}
+    .mini .name{font-weight:600; font-size:.95rem}
+    .mini .price{font-size:.9rem}
+    .drawer footer{padding:16px; border-top:1px solid rgba(255,255,255,.08); background:rgba(2,6,23,.35)}
+
+    /* Modals */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(2,6,23,.65); backdrop-filter: blur(8px); z-index:70}
+    .modal.open{display:grid}
+    .modal .sheet{width:min(900px,95vw); max-height:85vh; overflow:auto; background:linear-gradient(180deg, rgba(11,18,32,.98), rgba(8,14,24,.98)); border:1px solid rgba(255,255,255,.08); border-radius:20px; box-shadow:var(--shadow); padding:18px}
+
+    /* Forms */
+    .field{display:flex; flex-direction:column; gap:6px}
+    .field input,.field textarea,.field select{padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.04); color:var(--text); outline:none}
+    .field-row{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+    @media(max-width:640px){.field-row{grid-template-columns:1fr}}
+
+    /* Badges & helpers */
+    .rating{font-size:.9rem; color:#facc15}
+    .empty{opacity:.65; text-align:center; padding:24px}
+    .chip{font-size:.78rem; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="logo" aria-label="ShopNow Home">
+        <div class="logo-badge"></div>
+        <span>ShopNow</span>
+      </a>
+      <div class="spacer"></div>
+
+      <div class="pill">
+        <input id="search" type="search" placeholder="Search products…" aria-label="Search products" />
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating-desc">Rating</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+
+      <button id="cartBtn" class="btn btn-brand" aria-label="Open cart">🛒 <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="col-3">
+        <div class="panel">
+          <h3>Filters</h3>
+          <div class="filter">
+            <label>Price range (NRs)</label>
+            <input type="range" id="priceMin" min="0" max="5000" step="100" value="0">
+            <input type="range" id="priceMax" min="0" max="5000" step="100" value="5000">
+            <div class="row"><span class="chip">Min: <span id="minVal">0</span></span><span class="chip">Max: <span id="maxVal">5000</span></span></div>
+          </div>
+          <div class="filter">
+            <label>
+              <input type="checkbox" id="inStockOnly" /> In stock only
+            </label>
+          </div>
+          <div class="filter">
+            <label>Tags</label>
+            <div id="tags" class="row" style="flex-wrap:wrap; gap:8px"></div>
+          </div>
+          <button id="clearFilters" class="btn btn-ghost" style="width:100%">Clear filters</button>
+        </div>
+      </aside>
+      <section class="col-9">
+        <div class="row" style="margin-bottom:10px">
+          <div class="muted" id="resultsCount">0 products</div>
+          <div class="spacer"></div>
+          <div class="muted">Tip: Click a card for details</div>
+        </div>
+        <div id="cards" class="cards" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer" id="drawer">
+    <header class="row">
+      <h3>🛒 Your Cart</h3>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="closeDrawer" aria-label="Close cart">✕</button>
+    </header>
+    <div class="content" id="cartItems"></div>
+    <footer>
+      <div class="row" style="margin-bottom:10px">
+        <span class="muted">Subtotal</span>
+        <strong id="subtotal">NRs 0</strong>
+      </div>
+      <button id="checkoutBtn" class="btn btn-brand" style="width:100%">Checkout</button>
+    </footer>
+  </aside>
+
+  <!-- Product Modal -->
+  <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="sheet">
+      <div class="row" style="margin-bottom:10px">
+        <h3 id="pmTitle">Product</h3>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="pmClose" aria-label="Close">✕</button>
+      </div>
+      <div id="pmBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+    <div class="sheet">
+      <div class="row" style="margin-bottom:10px">
+        <h3 id="coTitle">Checkout</h3>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="coClose" aria-label="Close">✕</button>
+      </div>
+      <form id="checkoutForm">
+        <div class="field-row">
+          <div class="field"><label>Full name</label><input required name="name" placeholder="Your name" /></div>
+          <div class="field"><label>Email</label><input required type="email" name="email" placeholder="you@example.com" /></div>
+        </div>
+        <div class="field"><label>Address</label><textarea required name="address" rows="3" placeholder="Street, City, ZIP"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Payment method</label>
+            <select name="payment" required>
+              <option value="cod">Cash on Delivery</option>
+              <option value="card">Card</option>
+              <option value="wallet">Digital Wallet</option>
+            </select>
+          </div>
+          <div class="field"><label>Phone</label><input name="phone" placeholder="98XXXXXXXX" /></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <div class="muted">You will be charged:</div>
+            <div id="checkoutTotal" class="price" style="font-size:1.1rem">NRs 0</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-brand" type="submit">Place order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Sample Catalog ---
+    const PRODUCTS = [
+      {id:1, name:"Classic Tee", price: 799,  rating:4.6, stock: 12, category:"Fashion", tags:["clothing","unisex"], image:"https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200&auto=format&fit=crop"},
+      {id:2, name:"Wireless Headphones", price: 3299, rating:4.7, stock: 8,  category:"Electronics", tags:["audio","wireless"], image:"https://images.unsplash.com/photo-1518444057429-8d1d1ea3c3e8?q=80&w=1200&auto=format&fit=crop"},
+      {id:3, name:"chair", price: 449, rating:4.4, stock: 0,  category:"Home", tags:["kitchen","gift"], image:"https://images.unsplash.com/photo-1517705008128-361805f42e86?q=80&w=1200&auto=format&fit=crop"},
+      {id:4, name:"Shoes", price: 2599, rating:4.5, stock: 15, category:"Fashion", tags:["sports","men"], image:"https://images.unsplash.com/photo-1608231387042-66d1773070a5?q=80&w=1200&auto=format&fit=crop"},
+      {id:5, name:"Smart Watch", price: 4999, rating:4.8, stock: 5,  category:"Electronics", tags:["wearable","fitness"], image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format&fit=crop"},
+      {id:6, name:"Desk Lamp", price: 1199, rating:4.3, stock: 9,  category:"Home", tags:["lighting","study"], image:"https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop"},
+      {id:7, name:" ", price: 1799, rating:4.1, stock: 22, category:"Fashion", tags:["travel","unisex"], image:"https://images.unsplash.com/photo-1514477917009-389c76a86b68?q=80&w=1200&auto=format&fit=crop"},
+      {id:8, name:"Bluetooth Speaker", price: 2199, rating:4.4, stock: 7,  category:"Electronics", tags:["audio","party"], image:"https://images.unsplash.com/photo-1518443886488-02a4f7d4e9d8?q=80&w=1200&auto=format&fit=crop"},
+      {id:9, name:"spectacles", price: 349, rating:4.2, stock: 40, category:"Home", tags:["stationery","gift"], image:"https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=1200&auto=format&fit=crop"},
+      {id:10,name:"Sunglasses", price: 999, rating:4.0, stock: 18, category:"Fashion", tags:["accessory","unisex"], image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=1200&auto=format&fit=crop"},
+      {id:11,name:"Gaming Mouse", price: 1899, rating:4.5, stock: 11, category:"Electronics", tags:["gaming","pc"], image:"https://images.unsplash.com/photo-1587202372775-98927b7753a0?q=80&w=1200&auto=format&fit=crop"},
+      {id:12,name:"photo Pillow", price: 599, rating:4.3, stock: 13, category:"Home", tags:["decor","cozy"], image:"https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1200&auto=format&fit=crop"},
+    ];
+
+    // --- State ---
+    const state = {
+      q:"",
+      category:"all",
+      sort:"featured",
+      priceMin:0,
+      priceMax:5000,
+      inStock:false,
+      tags: new Set(),
+      cart: loadCart(),
+    };
+
+    // --- DOM ---
+    const cardsEl = document.getElementById('cards');
+    const searchEl = document.getElementById('search');
+    const categoryEl = document.getElementById('categoryFilter');
+    const sortEl = document.getElementById('sortSelect');
+    const priceMinEl = document.getElementById('priceMin');
+    const priceMaxEl = document.getElementById('priceMax');
+    const minValEl = document.getElementById('minVal');
+    const maxValEl = document.getElementById('maxVal');
+    const inStockEl = document.getElementById('inStockOnly');
+    const cartBtn = document.getElementById('cartBtn');
+    const cartCountEl = document.getElementById('cartCount');
+    const drawer = document.getElementById('drawer');
+    const cartItemsEl = document.getElementById('cartItems');
+    const subtotalEl = document.getElementById('subtotal');
+    const resultsCountEl = document.getElementById('resultsCount');
+    const tagsEl = document.getElementById('tags');
+
+    // Modals
+    const pm = document.getElementById('productModal');
+    const pmBody = document.getElementById('pmBody');
+    const pmClose = document.getElementById('pmClose');
+    const checkoutModal = document.getElementById('checkoutModal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const checkoutTotal = document.getElementById('checkoutTotal');
+
+    document.getElementById('closeDrawer').onclick = () => drawer.classList.remove('open');
+    pmClose.onclick = () => pm.classList.remove('open');
+    document.getElementById('coClose').onclick = () => checkoutModal.classList.remove('open');
+
+    // --- Init ---
+    initFilters();
+    render();
+    renderCart();
+
+    // --- Events ---
+    searchEl.addEventListener('input', e=>{ state.q = e.target.value.trim().toLowerCase(); render();});
+    categoryEl.addEventListener('change', e=>{ state.category = e.target.value; render();});
+    sortEl.addEventListener('change', e=>{ state.sort = e.target.value; render();});
+    priceMinEl.addEventListener('input', e=>{ state.priceMin = +e.target.value; minValEl.textContent = state.priceMin; render();});
+    priceMaxEl.addEventListener('input', e=>{ state.priceMax = +e.target.value; maxValEl.textContent = state.priceMax; render();});
+    inStockEl.addEventListener('change', e=>{ state.inStock = e.target.checked; render();});
+    document.getElementById('clearFilters').onclick = ()=>{ state.q=""; searchEl.value=""; state.category='all'; categoryEl.value='all'; state.sort='featured'; sortEl.value='featured'; state.priceMin=0; priceMinEl.value=0; minValEl.textContent=0; state.priceMax=5000; priceMaxEl.value=5000; maxValEl.textContent=5000; state.inStock=false; inStockEl.checked=false; state.tags.clear(); initTagChips(); render(); };
+
+    cartBtn.onclick = ()=> drawer.classList.add('open');
+    checkoutBtn.onclick = ()=>{ checkoutTotal.textContent = formatCurrency(cartTotal()); checkoutModal.classList.add('open'); };
+
+    checkoutForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      if(!state.cart.length) return alert('Your cart is empty.');
+      const data = Object.fromEntries(new FormData(checkoutForm).entries());
+      const orderId = 'SN' + Math.floor(100000 + Math.random()*900000);
+      alert(`✅ Order placed!\nOrder ID: ${orderId}\nName: ${data.name}\nTotal: ${formatCurrency(cartTotal())}`);
+      state.cart = []; saveCart(); renderCart(); checkoutModal.classList.remove('open'); drawer.classList.remove('open');
+    });
+
+    // --- Functions ---
+    function initFilters(){
+      // categories
+      const cats = Array.from(new Set(PRODUCTS.map(p=>p.category)));
+      for(const c of cats){
+        const o = document.createElement('option'); o.value=c; o.textContent=c; categoryEl.appendChild(o);
+      }
+      // price bounds
+      const maxPrice = Math.max(...PRODUCTS.map(p=>p.price));
+      priceMaxEl.max = maxPrice; priceMaxEl.value = maxPrice; maxValEl.textContent = maxPrice;
+      // tags
+      initTagChips();
+    }
+
+    function initTagChips(){
+      tagsEl.innerHTML = '';
+      const allTags = Array.from(new Set(PRODUCTS.flatMap(p=>p.tags)));
+      for(const t of allTags){
+        const chip = document.createElement('button');
+        chip.className = 'chip'; chip.type='button'; chip.textContent = '#' + t;
+        if(state.tags.has(t)) chip.style.outline = `2px solid var(--brand)`;
+        chip.onclick = ()=>{ if(state.tags.has(t)) state.tags.delete(t); else state.tags.add(t); initTagChips(); render(); };
+        tagsEl.appendChild(chip);
+      }
+    }
+
+    function render(){
+      const list = applyFilters([...PRODUCTS]);
+      resultsCountEl.textContent = `${list.length} product${list.length!==1?'s':''}`;
+      cardsEl.innerHTML = list.map(cardHTML).join('');
+      for(const p of list){
+        document.getElementById(`add-${p.id}`).onclick = ()=> addToCart(p.id);
+        document.getElementById(`open-${p.id}`).onclick = ()=> openProduct(p.id);
+      }
+    }
+
+    function cardHTML(p){
+      const badge = p.stock ? (p.stock<6?`<span class="tag">Low stock</span>`:'') : `<span class="tag">Sold out</span>`;
+      return `
+        <article class="card" aria-label="${p.name}">
+          <div class="thumb">
+            <img src="${p.image}" alt="${p.name}">
+            ${badge}
+          </div>
+          <div class="card-body">
+            <div class="title">${p.name}</div>
+            <div class="muted">${p.category}</div>
+            <div class="row">
+              <div class="price">${formatCurrency(p.price)}</div>
+              <div class="rating">${'★'.repeat(Math.round(p.rating)) + '☆'.repeat(5-Math.round(p.rating))}</div>
+            </div>
+            <div class="row">
+              <button id="open-${p.id}" class="btn btn-ghost" aria-label="View ${p.name}">Details</button>
+              <button id="add-${p.id}" class="btn btn-brand" ${p.stock?'':'disabled'}>Add</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function openProduct(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      pmBody.innerHTML = `
+        <div class="grid" style="gap:16px">
+          <div class="col-3"><img src="${p.image}" alt="${p.name}" style="width:100%; border-radius:16px"/></div>
+          <div class="col-9">
+            <h3 style="margin-top:0">${p.name}</h3>
+            <p class="muted">Category: ${p.category} · Rating: ${p.rating} ★</p>
+            <p>Tags: ${p.tags.map(t=>`<span class='chip'>#${t}</span>`).join(' ')}</p>
+            <p class="price" style="font-size:1.4rem">${formatCurrency(p.price)}</p>
+            <p class="muted">${p.stock? `${p.stock} in stock` : 'Currently out of stock'}</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn btn-ghost" onclick="document.getElementById('productModal').classList.remove('open')">Close</button>
+              <div class="spacer"></div>
+              <button class="btn btn-brand" ${p.stock? '' : 'disabled'} onclick="addToCart(${p.id}); document.getElementById('productModal').classList.remove('open'); document.getElementById('drawer').classList.add('open');">Add to cart</button>
+            </div>
+          </div>
+        </div>`;
+      pm.classList.add('open');
+    }
+
+    function applyFilters(list){
+      list = list.filter(p=> p.price >= state.priceMin && p.price <= state.priceMax);
+      if(state.q){ list = list.filter(p=> (p.name+" "+p.category+" "+p.tags.join(' ')).toLowerCase().includes(state.q)); }
+      if(state.category!=='all'){ list = list.filter(p=>p.category===state.category); }
+      if(state.inStock){ list = list.filter(p=>p.stock>0); }
+      if(state.tags.size){ list = list.filter(p=> p.tags.some(t=>state.tags.has(t))); }
+
+      switch(state.sort){
+        case 'price-asc': list.sort((a,b)=>a.price-b.price); break;
+        case 'price-desc': list.sort((a,b)=>b.price-a.price); break;
+        case 'rating-desc': list.sort((a,b)=>b.rating-a.rating); break;
+        case 'newest': list.sort((a,b)=>b.id-a.id); break;
+        default: list.sort((a,b)=>a.id-b.id);
+      }
+      return list;
+    }
+
+    // --- Cart ---
+    function addToCart(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p || !p.stock){ alert('Sorry, this item is out of stock.'); return; }
+      const item = state.cart.find(i=>i.id===id);
+      if(item){ if(item.qty < p.stock) item.qty++; else return alert('No more stock available.'); }
+      else state.cart.push({id, qty:1});
+      saveCart(); renderCart();
+    }
+    function removeFromCart(id){ state.cart = state.cart.filter(i=>i.id!==id); saveCart(); renderCart(); }
+    function setQty(id, qty){ const p = PRODUCTS.find(x=>x.id===id); const it = state.cart.find(i=>i.id===id); if(!it) return; it.qty = Math.max(1, Math.min(qty, p.stock||1)); saveCart(); renderCart(); }
+    function cartTotal(){ return state.cart.reduce((s,i)=>{ const p = PRODUCTS.find(x=>x.id===i.id); return s + p.price*i.qty; },0); }
+
+    function renderCart(){
+      cartCountEl.textContent = state.cart.reduce((s,i)=>s+i.qty,0);
+      const items = state.cart.map(i=>{
+        const p = PRODUCTS.find(x=>x.id===i.id);
+        return `
+          <div class="mini">
+            <img src="${p.image}" alt="${p.name}">
+            <div>
+              <div class="name">${p.name}</div>
+              <div class="muted">${formatCurrency(p.price)} · Stock: ${p.stock}</div>
+              <div class="qty" style="margin-top:6px">
+                <button class="iconbtn" aria-label="Decrease" onclick="setQty(${i.id}, ${i.qty-1})">−</button>
+                <span class="chip" style="min-width:36px; text-align:center">${i.qty}</span>
+                <button class="iconbtn" aria-label="Increase" onclick="setQty(${i.id}, ${i.qty+1})">+</button>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">${formatCurrency(p.price*i.qty)}</div>
+              <button class="iconbtn" style="margin-top:8px" aria-label="Remove" onclick="removeFromCart(${i.id})">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      cartItemsEl.innerHTML = items || `<div class='empty'>Your cart is empty.</div>`;
+      subtotalEl.textContent = formatCurrency(cartTotal());
+      checkoutTotal.textContent = formatCurrency(cartTotal());
+      saveCart();
+    }
+
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem('shopnow-cart')||'[]'); }catch{ return []; } }
+    function saveCart(){ localStorage.setItem('shopnow-cart', JSON.stringify(state.cart)); }
+
+    function formatCurrency(n){ return 'NRs ' + n.toLocaleString(); }
+
+    // --- Accessibility helpers ---
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='Escape'){ drawer.classList.remove('open'); pm.classList.remove('open'); checkoutModal.classList.remove('open'); }
+    });
+  </script>
+</body>
+</html>

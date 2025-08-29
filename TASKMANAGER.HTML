@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f0f2f5; margin:0; padding:0; }
+    header { background:#333; color:#fff; padding:15px; text-align:center; }
+    main { max-width:600px; margin:20px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+    h2 { margin-top:0; text-align:center; }
+    .task-input { display:flex; gap:10px; margin-bottom:20px; }
+    .task-input input, .task-input select { flex:1; padding:8px; border:1px solid #ccc; border-radius:4px; }
+    .task-input button { padding:8px 14px; border:none; background:#4caf50; color:#fff; border-radius:4px; cursor:pointer; }
+    ul { list-style:none; padding:0; margin:0; }
+    li { display:flex; justify-content:space-between; align-items:center; background:#fafafa; padding:10px; margin-bottom:8px; border-radius:4px; }
+    li.done { text-decoration:line-through; color:#777; background:#e0e0e0; }
+    .task-info { flex:1; }
+    .priority { font-size:12px; padding:2px 6px; border-radius:4px; margin-left:6px; }
+    .high { background:#f44336; color:#fff; }
+    .medium { background:#ff9800; color:#fff; }
+    .low { background:#4caf50; color:#fff; }
+    .actions button { margin-left:5px; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; }
+    .done-btn { background:#2196f3; color:#fff; }
+    .delete-btn { background:#f44336; color:#fff; }
+  </style>
+</head>
+<body>
+  <header><h1>Task Manager</h1></header>
+  <main>
+    <h2>My Tasks</h2>
+    <div class="task-input">
+      <input type="text" id="taskInput" placeholder="Enter a task">
+      <select id="priority">
+        <option value="low">Low Priority</option>
+        <option value="medium">Medium Priority</option>
+        <option value="high">High Priority</option>
+      </select>
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </main>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+    const prioritySelect = document.getElementById('priority');
+
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      const priority = prioritySelect.value;
+      if (taskText === '') return;
+
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div class="task-info">
+          <span>${taskText}</span>
+          <span class="priority ${priority}">${priority.toUpperCase()}</span>
+        </div>
+        <div class="actions">
+          <button class="done-btn" onclick="toggleDone(this)">Done</button>
+          <button class="delete-btn" onclick="deleteTask(this)">Delete</button>
+        </div>
+      `;
+      taskList.appendChild(li);
+      taskInput.value = '';
+      prioritySelect.value = 'low';
+    }
+
+    function toggleDone(btn) {
+      const li = btn.closest('li');
+      li.classList.toggle('done');
+    }
+
+    function deleteTask(btn) {
+      const li = btn.closest('li');
+      li.remove();
+    }
+  </script>
+</body>
+</html>
+
